@@ -18,9 +18,9 @@ docker compose exec -T --user www-data app php scripts/seed.php
 
 | Роль | Логин | Пароль |
 |---|---|---|
-| Администратор | `admin_demo` | `MediaAdmin-2026!` |
-| Пользователь Анна | `viewer_demo` | `MediaViewer-2026!` |
-| Пользователь Илья | `guest_viewer` | `MediaViewer2-2026!` |
+| Администратор | `admin` | `admin` |
+| Пользователь Анна | `anna` | `anna` |
+| Пользователь Илья | `ilya` | `ilya` |
 
 ## Сценарий демонстрации
 
@@ -33,6 +33,37 @@ docker compose exec -T --user www-data app php scripts/seed.php
 7. При необходимости добавьте WebM или MP4 через «Управление» → «Добавить видео». Два демонстрационных ролика находятся в `demo/` и созданы для проекта.
 
 Данные БД и загруженные видео хранятся в именованных томах. Команда `docker compose down` останавливает сервисы и сохраняет тома. Повторный запуск скрипта демонстрационных данных сохраняет ранее выданные права.
+
+## Как изменить видео
+
+Чтобы добавить свой ролик, войдите как администратор и откройте «Управление» → «Добавить видео». Задайте название, выберите режим доступа и файл MP4 или WebM размером до 50 МБ.
+
+Чтобы заменить именно «Открытую лекцию» или «Закрытый семинар», положите новый файл в формате WebM на место `demo/open.webm` или `demo/restricted.webm` соответственно. Сохраните имя файла. В PowerShell из папки проекта выполните:
+
+```powershell
+docker compose up -d --build --wait
+docker compose exec -T --user www-data app php scripts/seed.php --replace-videos
+```
+
+Скрипт обновит содержимое демонстрационных файлов. Названия карточек, их адреса и выданные разрешения сохранятся.
+
+## Как посмотреть базу данных
+
+В PowerShell из папки проекта выполните команду. Когда MySQL спросит пароль, введите значение `DB_PASSWORD` из файла `.env`. В файле-примере это `media_local`.
+
+```powershell
+docker compose exec db mysql --default-character-set=utf8mb4 -u media -p media_library
+```
+
+В приглашении `mysql>` можно выполнить:
+
+```sql
+SHOW TABLES;
+SELECT id, login, display_name, role FROM users;
+SELECT id, title, visibility FROM media;
+SELECT media_id, user_id FROM media_grants;
+exit;
+```
 
 ## Устройство
 
