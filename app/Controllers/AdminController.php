@@ -34,7 +34,7 @@ final class AdminController
             $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
             if (!preg_match('/^[a-zA-Z0-9_]{3,40}$/D', $login)
                 || !preg_match('/^.{1,80}$/uD', $displayName)
-                || strlen($password) < 12 || strlen($password) > 72 || str_contains($password, "\0")) {
+                || !preg_match('/^.{12,}$/usD', $password) || strlen($password) > 72 || str_contains($password, "\0")) {
                 $error = 'Проверьте логин, имя и длину пароля.';
             } elseif (!$this->users->createViewer($login, $displayName, $password)) {
                 $error = 'Этот логин уже занят.';
